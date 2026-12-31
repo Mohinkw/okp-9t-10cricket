@@ -317,12 +317,12 @@
         const nrrStr = `${r.nrr >= 0 ? '+' : ''}${r.nrr.toFixed(3)}`;
         const nrrCls = r.nrr > 0 ? 'nrr-pos' : r.nrr < 0 ? 'nrr-neg' : '';
         return `
-          <tr class="${isQual ? 'qualify-row' : ''}">
+          <tr class="team-table-row ${isQual ? 'qualify-row' : ''}" data-team-id="${r.team.id}">
             <td><strong>${i + 1}</strong></td>
             <td class="team-cell">
               <img src="${r.team.logo}" alt="${r.team.name}" />
               <div class="team-meta">
-                <div class="team-name-line">${r.team.name}${isQual ? '<span class="qual-badge">Q</span>' : ''}</div>
+                <div class="team-name-line">${r.team.name}${isQual ? '<span class="qual-badge">Q</span>' : ''} <span class="mvp-toggle-ico">▸</span></div>
                 <div class="team-sub-line">${r.team.group} • ${r.team.captain}</div>
               </div>
             </td>
@@ -521,6 +521,11 @@
       )
       .join('');
 
+    // Bind team rows in points table to open Team Details & NRR modal
+    document.querySelectorAll('.team-table-row[data-team-id]').forEach((row) => {
+      row.addEventListener('click', () => openTeamModal(row.dataset.teamId));
+    });
+
     // Bind completed match cards to open scorecard modal
     document.querySelectorAll('.clickable-card[data-match-id]').forEach((card) => {
       card.addEventListener('click', () => openScorecardModal(Number(card.dataset.matchId)));
@@ -536,6 +541,161 @@
       });
     });
   }
+
+  // --- Team Details & NRR Calculation Modal ---
+  function openTeamModal(teamId) {
+    const standings = computeStandings();
+    const rankIdx = standings.findIndex((x) => x.team.id === teamId);
+    const row = standings[rankIdx];
+    if (!row) return;
+
+    const t = row.team;
+    const rrFor = row.oversFacedDec > 0 ? row.runsFor / row.oversFacedDec : 0;
+    const rrAgainst = row.oversBowledDec > 0 ? row.runsAgainst / row.oversBowledDec : 0;
+    const nrrStr = `${row.nrr >= 0 ? '+' : ''}${row.nrr.toFixed(3)}`;
+
+    // Match history for this team (Group Stage + Final if playing)
+    const matchRows = CFG.fixtures
+      .filter((f) => {
+        if (f.isFinal) {
+          const fm = state.matches[7];
+          return fm && (fm.teamA === teamId || fm.teamB === teamId);
+        }
+        return f.teamA === teamId || f.teamB === teamId;
+      })
+      .map((f) => {
+        const m = state.matches[f.id];
+        const status = m?.status || 'upcoming';
+        const isTeamA = f.isFinal ? m.teamA === teamId : f.teamA === teamId;
+        const oppId = isTeamA ? (f.isFinal ? m.teamB : f.teamB) : f.isFinal ? m.teamA : f.teamA;
+        const opp = TEAM_BY_ID[oppId];
+
+        if (status === 'upcoming') {
+          return `
+            <div class="td-match-item">
+              <div class="td-match-top">
+                <span class="td-res-badge upcoming">UP</span>
+                <strong>vs ${opp?.name || 'TBD'}</strong>
+                <span class="td-date">${f.date}</span>
+              </div>
+              <div class="td-match-sub">${f.isFinal ? 'Grand Final' : `Match ${f.id}`} • ${f.time}</div>
+            </div>`;
+        }
+
+        const myR = isTeamA ? m.runsA : m.runsB;
+        const myW = isTeamA ? m.wktsA : m.wktsB;
+        const myOvRaw = isTeamA ? m.oversA : m.oversB;
+        const myAllOut = isTeamA ? m.allOutA : m.allOutB;
+        const opR = isTeamA ? m.runsB : m.runsA;
+        const opW = isTeamA ? m.wktsB : m.wktsA;
+        const opOvRaw = isTeamA ? m.oversB : m.oversA;
+        const opAllOut = isTeamA ? m.allOutB : m.allOutA;
+
+        let resCode = 'L';
+        let resCls = 'loss';
+        if (status === 'super_over' && m.superOverWinner) {
+          resCode = m.superOverWinner === teamId ? 'W' : 'L';
+          resCls = resCode === 'W' ? 'win' : 'loss';
+        } else if (myR > opR) {
+          resCode = 'W';
+          resCls = 'win';
+        } else if (myR === opR) {
+          resCode = 'T';
+          resCls = 'upcoming';
+        }
+
+        const nrrNote = f.isFinal
+          ? ' (Final — not in Group NRR)'
+          : status === 'super_over'
+            ? ' (Super Over excluded from NRR)'
+            : '';
+
+        return `
+          <div class="td-match-item">
+            <div class="td-match-top">
+              <span class="td-res-badge ${resCls}">${resCode}</span>
+              <strong>vs ${opp?.name || 'TBD'}</strong>
+              <span class="td-date">${myR}/${myW} (${formatOversStr(myOvRaw)}) vs ${opR}/${opW} (${formatOversStr(opOvRaw)})</span>
+            </div>
+            <div class="td-match-sub">
+              ${getMatchResultText(m, isTeamA ? t.name : opp?.name || '', isTeamA ? opp?.name || '' : t.name)}${nrrNote}
+              ${myAllOut ? ' • Own innings All Out → counted as 10.0 ov' : ''}
+              ${opAllOut ? ' • Opponent All Out → counted as 10.0 ov' : ''}
+            </div>
+          </div>`;
+      })
+      .join('');
+
+    // Top performers from this team
+    const leaderboards = computePlayerStats();
+    const teamPlayers = leaderboards.mvp.filter((p) => p.teamId === teamId).slice(0, 4);
+    const playersHtml = teamPlayers.length
+      ? teamPlayers
+          .map(
+            (p) => `
+          <div class="td-player-chip">
+            <div><strong>${p.name}</strong><div class="td-match-sub">${p.runs}r • ${p.wickets}w${p.motm ? ` • ${p.motm} MOTM` : ''}</div></div>
+            <span class="pts-cell" style="font-size:14px;">${p.mvp} pts</span>
+          </div>`
+          )
+          .join('')
+      : `<div class="empty-state" style="padding:12px;">No individual stats recorded yet.</div>`;
+
+    document.getElementById('teamModalTitle').textContent = `${t.name} — Details`;
+    document.getElementById('teamModalBody').innerHTML = `
+      <div class="td-hero">
+        <img src="${t.logo}" alt="${t.name}" class="td-hero-logo" />
+        <div style="flex:1;">
+          <div style="font-size:11px; color:var(--gold); font-weight:800; letter-spacing:1px;">${t.group.toUpperCase()} • RANK #${rankIdx + 1}</div>
+          <div style="font-family:'Oswald',sans-serif; font-size:24px; line-height:1.1;">${t.name}</div>
+          <div style="font-size:12px; color:var(--muted);">Captain: ${t.captain}</div>
+        </div>
+        <div class="td-pts-pill">
+          <span>${row.pts}</span>
+          <small>PTS</small>
+        </div>
+      </div>
+
+      <div class="td-mini-stats">
+        <div><strong>${row.played}</strong><span>Played</span></div>
+        <div><strong style="color:#6ee7b7;">${row.won}</strong><span>Won</span></div>
+        <div><strong style="color:#fca5a5;">${row.lost}</strong><span>Lost</span></div>
+        <div><strong class="${row.nrr >= 0 ? 'nrr-pos' : 'nrr-neg'}">${nrrStr}</strong><span>NRR</span></div>
+      </div>
+
+      <div class="td-nrr-box">
+        <div class="td-box-title">Net Run Rate (NRR) Calculation</div>
+        <div class="td-nrr-line">
+          <span>Runs For Rate</span>
+          <span>${row.runsFor} ÷ ${row.oversFacedDec.toFixed(3)} ov = <b>${rrFor.toFixed(3)}</b></span>
+        </div>
+        <div class="td-nrr-line">
+          <span>Runs Against Rate</span>
+          <span>${row.runsAgainst} ÷ ${row.oversBowledDec.toFixed(3)} ov = <b>${rrAgainst.toFixed(3)}</b></span>
+        </div>
+        <div class="td-nrr-line td-nrr-total">
+          <span>NRR = ${rrFor.toFixed(3)} − ${rrAgainst.toFixed(3)}</span>
+          <span class="${row.nrr >= 0 ? 'nrr-pos' : 'nrr-neg'}"><strong>${nrrStr}</strong></span>
+        </div>
+      </div>
+
+      <div class="td-box-title" style="margin:14px 0 8px;">Matches &amp; Form</div>
+      <div class="td-match-list">${matchRows}</div>
+
+      <div class="td-box-title" style="margin:14px 0 8px;">Top Team Performers (MVP)</div>
+      <div class="td-players-list">${playersHtml}</div>
+    `;
+    document.getElementById('teamModal').classList.add('open');
+  }
+
+  function closeTeamModal() {
+    document.getElementById('teamModal').classList.remove('open');
+  }
+
+  document.getElementById('closeTeamModalBtn').addEventListener('click', closeTeamModal);
+  document.getElementById('teamModal').addEventListener('click', (e) => {
+    if (e.target.id === 'teamModal') closeTeamModal();
+  });
 
   // --- Match Scorecard Modal ---
   function renderTeamScorecard(teamId, bowlingTeamId, runs, wkts, overs, allOut, playerStats) {
@@ -646,7 +806,10 @@
     if (e.target.id === 'scorecardModal') closeScorecardModal();
   });
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') closeScorecardModal();
+    if (e.key === 'Escape') {
+      closeScorecardModal();
+      closeTeamModal();
+    }
   });
 
   // --- Tabs ---
