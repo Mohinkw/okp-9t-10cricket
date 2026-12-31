@@ -32,13 +32,6 @@
         <button class="tab-btn" data-tab="stats"><span class="tab-ico">⭐</span><span class="tab-lbl">Leaders</span></button>
         <button class="tab-btn" data-tab="squads"><span class="tab-ico">👥</span><span class="tab-lbl">Squads</span></button>
       </nav>
-      <div class="actions">
-        <button class="btn" id="toggleScorerBtn">🔒 Scorer Mode</button>
-        <button class="btn" id="exportJsonBtn" title="Export tournament-state.json to publish on your site">⬇ Export JSON</button>
-        <button class="btn" id="importJsonBtn" style="display:none;">⬆ Import JSON</button>
-        <input type="file" id="importJsonInput" accept="application/json" style="display:none;" />
-        <button class="btn btn-danger" id="resetBtn" style="display:none;">Reset</button>
-      </div>
     </div>
 
     <!-- Tab 1: Standings & Awards -->
@@ -151,111 +144,51 @@
       <div class="officials-grid" id="officialsGrid"></div>
     </section>
 
+    <!-- Rules & Award Criteria Section (Always visible at bottom) -->
+    <section class="rules-section" id="rules">
+      <h2 class="section-title">Rules &amp; Award Selection Criteria</h2>
+      <div class="rules-grid">
+        <div class="rule-card">
+          <div class="rule-title">📊 Points Table &amp; NRR</div>
+          <ul>
+            <li><strong>Win:</strong> 2 pts • <strong>Tie / No Result:</strong> 1 pt • <strong>Loss:</strong> 0 pts</li>
+            <li><strong>Ranking Order:</strong> Points → Net Run Rate (NRR) → Wins → Runs Scored</li>
+            <li><strong>All Out Rule:</strong> Per ICC regulations, if a team is All Out (7 wickets in 8-a-side T10), full <strong>10.0 overs</strong> count toward NRR.</li>
+            <li>Top <strong>2 teams</strong> from the Group Stage qualify for the <strong>Grand Final</strong>.</li>
+          </ul>
+        </div>
+        <div class="rule-card">
+          <div class="rule-title">⭐ Man of the Match (MOTM)</div>
+          <ul>
+            <li>Awarded in each match to the player with the highest match-winning impact across batting, bowling, and fielding.</li>
+            <li>Guided by match MVP points (<em>Run = 1 • 4 = +0.5 • 6 = +1 • Wicket = 20 • Catch/RO = 10</em>) and confirmed by the umpires &amp; scorers.</li>
+          </ul>
+        </div>
+        <div class="rule-card">
+          <div class="rule-title">🏆 Man of the Series (MVP)</div>
+          <ul>
+            <li>Awarded to the player with the <strong>highest cumulative MVP points</strong> across the entire tournament:</li>
+            <li><strong>Batting:</strong> 1 pt per run, +0.5 per Four, +1 per Six</li>
+            <li><strong>Bowling:</strong> 20 pts per Wicket</li>
+            <li><strong>Fielding:</strong> 10 pts per Catch / Run Out</li>
+            <li><strong>Bonus:</strong> +15 pts per Man of the Match award</li>
+            <li><strong>Tie-breaker:</strong> Higher total runs → higher total wickets.</li>
+          </ul>
+        </div>
+        <div class="rule-card">
+          <div class="rule-title">🏏 Best Batsman &amp; Best Bowler</div>
+          <ul>
+            <li><strong>Best Batsman:</strong> Highest total runs scored across all matches (tie-breaker: higher Strike Rate).</li>
+            <li><strong>Best Bowler:</strong> Highest total wickets taken across all matches (tie-breaker: lower Economy Rate).</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
     <footer>
       OKP-9 11th Raising Day T10 Cricket Tournament • Prepared by <strong>Lcpl Mohin</strong>
     </footer>
   </main>
-
-  <!-- Match Score Editor Modal (Scorer Mode) -->
-  <div class="modal-backdrop" id="matchModal">
-    <div class="modal">
-      <div class="modal-header">
-        <h2 id="modalTitle">Edit Match Score</h2>
-        <button class="close-btn" id="closeModalBtn">&times;</button>
-      </div>
-
-      <form id="matchForm">
-        <div class="form-grid" id="finalTeamSelectors" style="display:none;">
-          <div>
-            <label for="finalTeamA">Finalist 1</label>
-            <select id="finalTeamA"></select>
-          </div>
-          <div>
-            <label for="finalTeamB">Finalist 2</label>
-            <select id="finalTeamB"></select>
-          </div>
-        </div>
-
-        <div style="margin-bottom:14px;">
-          <label for="matchStatusSelect">Match Status</label>
-          <select id="matchStatusSelect">
-            <option value="upcoming">Upcoming</option>
-            <option value="completed">Completed</option>
-            <option value="tie">Completed — Tie</option>
-            <option value="nr">No Result / Abandoned</option>
-          </select>
-        </div>
-
-        <div class="form-grid">
-          <div class="field-box">
-            <h4 id="teamALabel">Team A</h4>
-            <div class="inline-3">
-              <div>
-                <label for="runsA">Runs</label>
-                <input type="number" id="runsA" min="0" value="0" />
-              </div>
-              <div>
-                <label for="wktsA">Wickets</label>
-                <input type="number" id="wktsA" min="0" max="10" value="0" />
-              </div>
-              <div>
-                <label for="oversA">Overs</label>
-                <input type="text" id="oversA" placeholder="10.0" value="10.0" />
-              </div>
-            </div>
-            <label class="checkbox-row"><input type="checkbox" id="allOutA" /> All Out (counts as 10.0 overs for NRR)</label>
-          </div>
-
-          <div class="field-box">
-            <h4 id="teamBLabel">Team B</h4>
-            <div class="inline-3">
-              <div>
-                <label for="runsB">Runs</label>
-                <input type="number" id="runsB" min="0" value="0" />
-              </div>
-              <div>
-                <label for="wktsB">Wickets</label>
-                <input type="number" id="wktsB" min="0" max="10" value="0" />
-              </div>
-              <div>
-                <label for="oversB">Overs</label>
-                <input type="text" id="oversB" placeholder="10.0" value="10.0" />
-              </div>
-            </div>
-            <label class="checkbox-row"><input type="checkbox" id="allOutB" /> All Out (counts as 10.0 overs for NRR)</label>
-          </div>
-        </div>
-
-        <div class="form-grid">
-          <div>
-            <label for="motmSelect">Man of the Match</label>
-            <select id="motmSelect"></select>
-          </div>
-          <div>
-            <label for="matchNote">Result Note (Optional, e.g. "Won by 12 runs")</label>
-            <input type="text" id="matchNote" placeholder="Auto-calculated if left blank" />
-          </div>
-        </div>
-
-        <div style="margin-top:10px;">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-            <label style="margin:0;">Player Match Stats (Feeds Man of the Series / Best Batsman / Best Bowler)</label>
-            <button type="button" class="btn" id="addPlayerStatBtn">+ Add Player Stat</button>
-          </div>
-          <div style="display:grid; grid-template-columns:2fr repeat(6,1fr) 34px; gap:6px; font-size:10px; color:var(--muted); text-transform:uppercase; font-weight:700; margin-bottom:4px;">
-            <span>Player</span><span>Runs</span><span>Balls</span><span>4s/6s*</span><span>Wkts</span><span>OvB</span><span>RC</span><span></span>
-          </div>
-          <div id="playerStatsContainer"></div>
-          <p style="font-size:11px; color:var(--muted); margin-top:4px;">*Enter <code>4s/6s</code> as e.g. <code>3/2</code> (3 fours, 2 sixes) or just <code>2</code> for 2 fours. <code>OvB</code> = overs bowled, <code>RC</code> = runs conceded.</p>
-        </div>
-
-        <div class="modal-footer">
-          <button type="button" class="btn" id="cancelModalBtn">Cancel</button>
-          <button type="submit" class="btn btn-primary">Save Match Result</button>
-        </div>
-      </form>
-    </div>
-  </div>
 
   <script src="data.js"></script>
   <script src="app.js"></script>

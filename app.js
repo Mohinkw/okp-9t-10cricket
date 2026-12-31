@@ -1,6 +1,5 @@
 (function () {
   const CFG = window.TOURNAMENT_CONFIG;
-  const STORAGE_KEY = 'okp9_t10_scoreboard_v1';
   const TEAM_BY_ID = Object.fromEntries(CFG.teams.map((t) => [t.id, t]));
 
   let state = {
@@ -9,11 +8,7 @@
     matches: {},
   };
 
-  let scorerMode = new URLSearchParams(window.location.search).get('admin') === '1';
-  let editingMatchId = null;
-
   // --- Cricket Overs Helpers ---
-  // Convert cricket notation (e.g. 9.4 = 9 overs 4 balls) to decimal overs (9.6667)
   function oversToDecimal(val) {
     const num = parseFloat(val);
     if (isNaN(num) || num < 0) return 0;
@@ -39,18 +34,8 @@
     return `${whole}.${balls}`;
   }
 
-  // --- Persistence ---
+  // --- Load Published Tournament State ---
   async function loadInitialState() {
-    const local = localStorage.getItem(STORAGE_KEY);
-    if (local) {
-      try {
-        state = { ...state, ...JSON.parse(local) };
-        renderAll();
-        return;
-      } catch (e) {
-        console.warn('Could not parse local scoreboard state', e);
-      }
-    }
     try {
       const resp = await fetch('tournament-state.json', { cache: 'no-store' });
       if (resp.ok) {
@@ -66,11 +51,6 @@
       state = { ...state, ...window.DEFAULT_TOURNAMENT_STATE };
     }
     renderAll();
-  }
-
-  function saveState() {
-    state.updatedAt = new Date().toISOString();
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   }
 
   // --- Standings Calculation (Group Stage Only) ---
@@ -267,7 +247,6 @@
     const finalMatch = state.matches[7];
     const { teamAId: fAId, teamBId: fBId } = resolveFinalTeams(standings);
 
-    // Status Badge
     const badge = document.getElementById('tournamentStatus');
     if (finalMatch && finalMatch.status === 'completed') {
       badge.textContent = '11TH RAISING DAY • TOURNAMENT COMPLETE';
@@ -277,7 +256,6 @@
       badge.textContent = `11TH RAISING DAY • GROUP STAGE (${groupDoneCount}/6 PLAYED)`;
     }
 
-    // Awards Grid (Winner, Runners-Up, Man of the Series, Best Batsman / Bowler)
     let winnerTeam = null;
     let runnerUpTeam = null;
     if (finalMatch && finalMatch.status === 'completed' && fAId && fBId) {
@@ -300,9 +278,9 @@
       <div class="award-card champion">
         ${winnerTeam ? `<img src="${winnerTeam.logo}" class="award-logo" alt="${winnerTeam.name}" />` : `<div class="award-icon">🏆</div>`}
         <div>
-          <div class="award-label">Champion (Winner)</div>
+          <div class="award-label">Champion</div>
           <div class="award-value">${winnerTeam ? winnerTeam.name : 'TBD'}</div>
-          <div class="award-sub">${winnerTeam ? 'Grand Final Winner' : 'Decided Sat, 02 Jan 2027'}</div>
+          <div class="award-sub">${winnerTeam ? 'Grand Final Winner' : 'Final: 02 Jan 2027'}</div>
         </div>
       </div>
       <div class="award-card">
@@ -310,7 +288,7 @@
         <div>
           <div class="award-label">Runners-Up</div>
           <div class="award-value">${runnerUpTeam ? runnerUpTeam.name : 'TBD'}</div>
-          <div class="award-sub">${runnerUpTeam ? 'Grand Final Finalist' : 'Top 2 advance to Final'}</div>
+          <div class="award-sub">${runnerUpTeam ? 'Grand Final Finalist' : 'Top 2 advance'}</div>
         </div>
       </div>
       <div class="award-card">
@@ -318,20 +296,19 @@
         <div>
           <div class="award-label">Man of the Series</div>
           <div class="award-value">${topMvp ? topMvp.name : 'TBD'}</div>
-          <div class="award-sub">${topMvp ? `${topMvp.teamName} • ${topMvp.mvp} MVP pts` : 'Enter player stats to rank'}</div>
+          <div class="award-sub">${topMvp ? `${topMvp.teamName} • ${topMvp.mvp} pts` : 'Pending stats'}</div>
         </div>
       </div>
       <div class="award-card">
         <div class="award-icon">🏏</div>
         <div>
-          <div class="award-label">Best Batsman / Bowler</div>
-          <div class="award-value" style="font-size:15px;">${topBat ? `${topBat.name} (${topBat.runs}r)` : 'Runs: TBD'}</div>
+          <div class="award-label">Best Bat / Bowl</div>
+          <div class="award-value" style="font-size:13px;">${topBat ? `${topBat.name} (${topBat.runs}r)` : 'Runs: TBD'}</div>
           <div class="award-sub">${topBowl ? `🎯 ${topBowl.name} (${topBowl.wickets}w)` : 'Wickets: TBD'}</div>
         </div>
       </div>
     `;
 
-    // Points Table
     document.getElementById('pointsTableBody').innerHTML = standings
       .map((r, i) => {
         const isQual = i < 2 && groupDoneCount > 0;
@@ -362,7 +339,6 @@
       })
       .join('');
 
-    // Matches Grid
     document.getElementById('matchesGrid').innerHTML = CFG.fixtures
       .map((f) => {
         const m = state.matches[f.id];
@@ -415,14 +391,12 @@
                 <div class="match-result">${resText || (f.isFinal ? 'Top 2 Teams of Group Stage' : 'Match yet to be played')}</div>
                 ${motmName ? `<div class="match-motm">⭐ MOTM: ${motmName}</div>` : ''}
               </div>
-              ${scorerMode ? `<button class="btn btn-primary" data-edit-match="${f.id}">Edit Score</button>` : ''}
             </div>
           </div>
         `;
       })
       .join('');
 
-    // Leaderboards
     document.getElementById('mvpTableBody').innerHTML = leaderboards.mvp.length
       ? leaderboards.mvp
           .map(
@@ -439,7 +413,7 @@
           </tr>`
           )
           .join('')
-      : `<tr><td colspan="8" class="empty-state">No player stats entered yet. Switch on <strong>Scorer Mode</strong> to add match stats.</td></tr>`;
+      : `<tr><td colspan="8" class="empty-state">No player stats entered yet.</td></tr>`;
 
     document.getElementById('battingTableBody').innerHTML = leaderboards.batting.length
       ? leaderboards.batting
@@ -459,7 +433,7 @@
           </tr>`;
           })
           .join('')
-      : `<tr><td colspan="9" class="empty-state">Batting leaderboard populates automatically once match stats are recorded.</td></tr>`;
+      : `<tr><td colspan="9" class="empty-state">Batting leaderboard populates automatically after matches.</td></tr>`;
 
     document.getElementById('bowlingTableBody').innerHTML = leaderboards.bowling.length
       ? leaderboards.bowling
@@ -479,9 +453,8 @@
           </tr>`;
           })
           .join('')
-      : `<tr><td colspan="8" class="empty-state">Bowling leaderboard populates automatically once match stats are recorded.</td></tr>`;
+      : `<tr><td colspan="8" class="empty-state">Bowling leaderboard populates automatically after matches.</td></tr>`;
 
-    // Squads
     document.getElementById('squadsGrid').innerHTML = CFG.teams
       .map(
         (t) => `
@@ -509,7 +482,6 @@
       )
       .join('');
 
-    // Officials
     document.getElementById('officialsGrid').innerHTML = CFG.officials
       .map(
         (o) => `
@@ -519,222 +491,17 @@
       </div>`
       )
       .join('');
-
-    // Scorer mode buttons
-    const scorerBtn = document.getElementById('toggleScorerBtn');
-    scorerBtn.textContent = scorerMode ? '🔓 Scorer Mode ON' : '🔒 Scorer Mode';
-    scorerBtn.classList.toggle('btn-active', scorerMode);
-    document.getElementById('importJsonBtn').style.display = scorerMode ? 'inline-block' : 'none';
-    document.getElementById('resetBtn').style.display = scorerMode ? 'inline-block' : 'none';
-
-    // Bind Edit Buttons
-    document.querySelectorAll('[data-edit-match]').forEach((btn) => {
-      btn.addEventListener('click', () => openMatchModal(Number(btn.dataset.editMatch)));
-    });
   }
 
-  // --- Match Editor Modal ---
-  function buildPlayerOptions(teamAId, teamBId, selectedVal) {
-    let html = `<option value="">— Select Player —</option>`;
-    [teamAId, teamBId].filter(Boolean).forEach((tid) => {
-      const t = TEAM_BY_ID[tid];
-      if (!t) return;
-      html += `<optgroup label="${t.name}">`;
-      t.squad.forEach((pl) => {
-        const key = `${t.id}::${pl.name}`;
-        html += `<option value="${key}" ${key === selectedVal ? 'selected' : ''}>${pl.name}</option>`;
-      });
-      html += `</optgroup>`;
-    });
-    return html;
-  }
-
-  function addPlayerStatRow(teamAId, teamBId, existing = {}) {
-    const container = document.getElementById('playerStatsContainer');
-    const row = document.createElement('div');
-    row.className = 'stats-editor-row';
-    const b46 = existing.fours || existing.sixes ? `${existing.fours || 0}/${existing.sixes || 0}` : '';
-    row.innerHTML = `
-      <select class="ps-player">${buildPlayerOptions(teamAId, teamBId, existing.player || '')}</select>
-      <input type="number" class="ps-runs" min="0" placeholder="R" value="${existing.runs ?? ''}" />
-      <input type="number" class="ps-balls" min="0" placeholder="B" value="${existing.balls ?? ''}" />
-      <input type="text" class="ps-b46" placeholder="4/6" value="${b46}" />
-      <input type="number" class="ps-wkts" min="0" max="10" placeholder="W" value="${existing.wickets ?? ''}" />
-      <input type="text" class="ps-ov" placeholder="Ov" value="${existing.overs ?? ''}" />
-      <input type="number" class="ps-rc" min="0" placeholder="RC" value="${existing.runsConceded ?? ''}" />
-      <button type="button" class="btn btn-danger" style="padding:5px 8px;" title="Remove">×</button>
-    `;
-    row.querySelector('button').addEventListener('click', () => row.remove());
-    container.appendChild(row);
-  }
-
-  function openMatchModal(matchId) {
-    editingMatchId = matchId;
-    const f = CFG.fixtures.find((x) => x.id === matchId);
-    const saved = state.matches[matchId] || {};
-    const standings = computeStandings();
-
-    const finalSelectors = document.getElementById('finalTeamSelectors');
-    let teamAId = f.teamA;
-    let teamBId = f.teamB;
-
-    if (f.isFinal) {
-      finalSelectors.style.display = 'grid';
-      const fASel = document.getElementById('finalTeamA');
-      const fBSel = document.getElementById('finalTeamB');
-      teamAId = saved.teamA || standings[0]?.team.id || 'admin';
-      teamBId = saved.teamB || standings[1]?.team.id || 'civil';
-      const opts = CFG.teams.map((t) => `<option value="${t.id}">${t.name}</option>`).join('');
-      fASel.innerHTML = opts;
-      fBSel.innerHTML = opts;
-      fASel.value = teamAId;
-      fBSel.value = teamBId;
-    } else {
-      finalSelectors.style.display = 'none';
-    }
-
-    document.getElementById('modalTitle').textContent = f.isFinal ? 'Grand Final — Enter Score' : `Match ${f.id} — Enter Score`;
-    document.getElementById('teamALabel').textContent = TEAM_BY_ID[teamAId]?.name || 'Team A';
-    document.getElementById('teamBLabel').textContent = TEAM_BY_ID[teamBId]?.name || 'Team B';
-    document.getElementById('matchStatusSelect').value = saved.status || 'completed';
-    document.getElementById('runsA').value = saved.runsA ?? 0;
-    document.getElementById('wktsA').value = saved.wktsA ?? 0;
-    document.getElementById('oversA').value = saved.oversA ?? '10.0';
-    document.getElementById('allOutA').checked = !!saved.allOutA;
-    document.getElementById('runsB').value = saved.runsB ?? 0;
-    document.getElementById('wktsB').value = saved.wktsB ?? 0;
-    document.getElementById('oversB').value = saved.oversB ?? '10.0';
-    document.getElementById('allOutB').checked = !!saved.allOutB;
-    document.getElementById('matchNote').value = saved.note || '';
-    document.getElementById('motmSelect').innerHTML = buildPlayerOptions(teamAId, teamBId, saved.motm || '');
-
-    const statsContainer = document.getElementById('playerStatsContainer');
-    statsContainer.innerHTML = '';
-    (saved.playerStats || []).forEach((ps) => addPlayerStatRow(teamAId, teamBId, ps));
-
-    document.getElementById('matchModal').classList.add('open');
-  }
-
-  function closeMatchModal() {
-    document.getElementById('matchModal').classList.remove('open');
-    editingMatchId = null;
-  }
-
-  document.getElementById('closeModalBtn').addEventListener('click', closeMatchModal);
-  document.getElementById('cancelModalBtn').addEventListener('click', closeMatchModal);
-
-  document.getElementById('addPlayerStatBtn').addEventListener('click', () => {
-    const f = CFG.fixtures.find((x) => x.id === editingMatchId);
-    const tA = f.isFinal ? document.getElementById('finalTeamA').value : f.teamA;
-    const tB = f.isFinal ? document.getElementById('finalTeamB').value : f.teamB;
-    addPlayerStatRow(tA, tB);
-  });
-
-  document.getElementById('matchForm').addEventListener('submit', (e) => {
-    e.preventDefault();
-    const f = CFG.fixtures.find((x) => x.id === editingMatchId);
-    const status = document.getElementById('matchStatusSelect').value;
-
-    const playerStats = [];
-    document.querySelectorAll('#playerStatsContainer .stats-editor-row').forEach((row) => {
-      const player = row.querySelector('.ps-player').value;
-      if (!player) return;
-      const b46 = (row.querySelector('.ps-b46').value || '').trim();
-      let fours = 0;
-      let sixes = 0;
-      if (b46.includes('/')) {
-        const parts = b46.split('/');
-        fours = parseInt(parts[0], 10) || 0;
-        sixes = parseInt(parts[1], 10) || 0;
-      } else if (b46) {
-        fours = parseInt(b46, 10) || 0;
-      }
-      playerStats.push({
-        player,
-        runs: Number(row.querySelector('.ps-runs').value) || 0,
-        balls: Number(row.querySelector('.ps-balls').value) || 0,
-        fours,
-        sixes,
-        wickets: Number(row.querySelector('.ps-wkts').value) || 0,
-        overs: row.querySelector('.ps-ov').value || '0',
-        runsConceded: Number(row.querySelector('.ps-rc').value) || 0,
-        catches: 0,
-      });
-    });
-
-    state.matches[editingMatchId] = {
-      status,
-      teamA: f.isFinal ? document.getElementById('finalTeamA').value : f.teamA,
-      teamB: f.isFinal ? document.getElementById('finalTeamB').value : f.teamB,
-      runsA: Number(document.getElementById('runsA').value) || 0,
-      wktsA: Number(document.getElementById('wktsA').value) || 0,
-      oversA: document.getElementById('oversA').value || '10.0',
-      allOutA: document.getElementById('allOutA').checked,
-      runsB: Number(document.getElementById('runsB').value) || 0,
-      wktsB: Number(document.getElementById('wktsB').value) || 0,
-      oversB: document.getElementById('oversB').value || '10.0',
-      allOutB: document.getElementById('allOutB').checked,
-      motm: document.getElementById('motmSelect').value || '',
-      note: document.getElementById('matchNote').value.trim(),
-      playerStats,
-    };
-
-    saveState();
-    closeMatchModal();
-    renderAll();
-  });
-
-  // --- Tabs & Controls ---
+  // --- Tabs ---
   document.querySelectorAll('.tab-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
       document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
       document.querySelectorAll('.panel').forEach((p) => p.classList.remove('active'));
       btn.classList.add('active');
       document.getElementById(`tab-${btn.dataset.tab}`).classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     });
-  });
-
-  document.getElementById('toggleScorerBtn').addEventListener('click', () => {
-    scorerMode = !scorerMode;
-    renderAll();
-  });
-
-  document.getElementById('exportJsonBtn').addEventListener('click', () => {
-    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'tournament-state.json';
-    a.click();
-    URL.revokeObjectURL(url);
-  });
-
-  document.getElementById('importJsonBtn').addEventListener('click', () => {
-    document.getElementById('importJsonInput').click();
-  });
-
-  document.getElementById('importJsonInput').addEventListener('change', (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      try {
-        state = JSON.parse(reader.result);
-        saveState();
-        renderAll();
-      } catch (err) {
-        alert('Invalid JSON file.');
-      }
-    };
-    reader.readAsText(file);
-    e.target.value = '';
-  });
-
-  document.getElementById('resetBtn').addEventListener('click', () => {
-    if (!confirm('Reset all entered match scores and stats?')) return;
-    state = { updatedAt: null, manualAwards: { manOfTheSeries: '', bestBatsman: '', bestBowler: '' }, matches: {} };
-    localStorage.removeItem(STORAGE_KEY);
-    renderAll();
   });
 
   loadInitialState();
