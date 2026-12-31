@@ -206,13 +206,13 @@
     const wts = CFG.mvpWeights;
     const all = Object.values(map);
     all.forEach((p) => {
-      p.mvp =
-        p.runs * wts.run +
-        p.fours * wts.four +
-        p.sixes * wts.six +
-        p.wickets * wts.wicket +
-        p.catches * wts.catchOrRO +
-        p.motm * wts.motmBonus;
+      p.runPts = p.runs * wts.run;
+      p.fourPts = p.fours * wts.four;
+      p.sixPts = p.sixes * wts.six;
+      p.wicketPts = p.wickets * wts.wicket;
+      p.catchPts = p.catches * wts.catchOrRO;
+      p.motmPts = p.motm * wts.motmBonus;
+      p.mvp = p.runPts + p.fourPts + p.sixPts + p.wicketPts + p.catchPts + p.motmPts;
     });
 
     return {
@@ -392,19 +392,44 @@
 
     document.getElementById('mvpTableBody').innerHTML = leaderboards.mvp.length
       ? leaderboards.mvp
-          .map(
-            (p, idx) => `
-          <tr>
+          .map((p, idx) => {
+            const parts = [];
+            if (p.runPts > 0) parts.push(`<span>Runs: <strong>${p.runs}</strong> × 1 = <b>${p.runPts}</b></span>`);
+            if (p.fourPts > 0) parts.push(`<span>4s: <strong>${p.fours}</strong> × 0.5 = <b>${p.fourPts}</b></span>`);
+            if (p.sixPts > 0) parts.push(`<span>6s: <strong>${p.sixes}</strong> × 1 = <b>${p.sixPts}</b></span>`);
+            if (p.wicketPts > 0) parts.push(`<span>Wickets: <strong>${p.wickets}</strong> × 20 = <b>${p.wicketPts}</b></span>`);
+            if (p.catchPts > 0) parts.push(`<span>Cat/RO: <strong>${p.catches}</strong> × 10 = <b>${p.catchPts}</b></span>`);
+            if (p.motmPts > 0) parts.push(`<span>MOTM: <strong>${p.motm}</strong> × 15 = <b>${p.motmPts}</b></span>`);
+            const breakdownHtml = parts.length
+              ? parts.join(' + ')
+              : '<span>No scoring events yet</span>';
+
+            return `
+          <tr class="mvp-row" data-mvp-idx="${idx}">
             <td><strong>${idx + 1}</strong></td>
-            <td class="left-align"><strong>${p.name}</strong><div class="mobile-only-sub">${p.teamName}</div></td>
+            <td class="left-align">
+              <div class="mvp-player-line">
+                <strong>${p.name}</strong>
+                <span class="mvp-toggle-ico" aria-hidden="true">▾</span>
+              </div>
+              <div class="mobile-only-sub">${p.teamName}</div>
+            </td>
             <td class="left-align hide-mobile">${p.teamName}</td>
             <td>${p.runs}</td>
             <td>${p.wickets}</td>
             <td class="hide-mobile">${p.catches}</td>
             <td class="hide-mobile">${p.motm}</td>
             <td class="pts-cell">${p.mvp}</td>
-          </tr>`
-          )
+          </tr>
+          <tr class="mvp-detail-row" id="mvp-detail-${idx}">
+            <td colspan="8">
+              <div class="mvp-breakdown">
+                ${breakdownHtml}
+                <span class="mvp-eq">= <strong>${p.mvp} PTS</strong></span>
+              </div>
+            </td>
+          </tr>`;
+          })
           .join('')
       : `<tr><td colspan="8" class="empty-state">No player stats entered yet.</td></tr>`;
 
@@ -488,6 +513,16 @@
     // Bind completed match cards to open scorecard modal
     document.querySelectorAll('.clickable-card[data-match-id]').forEach((card) => {
       card.addEventListener('click', () => openScorecardModal(Number(card.dataset.matchId)));
+    });
+
+    // Bind MVP rows to expand/collapse point distribution
+    document.querySelectorAll('.mvp-row[data-mvp-idx]').forEach((row) => {
+      row.addEventListener('click', () => {
+        const detail = document.getElementById(`mvp-detail-${row.dataset.mvpIdx}`);
+        if (!detail) return;
+        const isOpen = detail.classList.toggle('open');
+        row.classList.toggle('open', isOpen);
+      });
     });
   }
 
