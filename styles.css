@@ -805,6 +805,15 @@ footer {
   margin-top: 32px;
   padding-top: 18px;
   border-top: 1px solid var(--border-subtle);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.footer-line {
+  white-space: nowrap;
 }
 
 .tab-ico {
@@ -1019,5 +1028,15 @@ footer {
   }
   .modal {
     padding: 16px;
+  }
+  footer {
+    flex-direction: column;
+    gap: 2px;
+    font-size: 11px;
+    margin-top: 24px;
+    padding-top: 14px;
+  }
+  .footer-sep {
+    display: none;
   }
 }
