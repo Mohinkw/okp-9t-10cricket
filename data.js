@@ -16,7 +16,7 @@ window.TOURNAMENT_CONFIG = {
     four: 0.5,
     six: 1,
     wicket: 10,
-    catchOrRO: 10,
+    catchOrRO: 0,
     motmBonus: 5,
   },
   teams: [

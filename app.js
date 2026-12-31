@@ -221,9 +221,9 @@
       p.fourPts = p.fours * wts.four;
       p.sixPts = p.sixes * wts.six;
       p.wicketPts = p.wickets * wts.wicket;
-      p.catchPts = p.catches * wts.catchOrRO;
+      p.catchPts = 0;
       p.motmPts = p.motm * wts.motmBonus;
-      p.mvp = p.runPts + p.fourPts + p.sixPts + p.wicketPts + p.catchPts + p.motmPts;
+      p.mvp = p.runPts + p.fourPts + p.sixPts + p.wicketPts + p.motmPts;
     });
 
     return {
@@ -409,7 +409,6 @@
             if (p.fourPts > 0) parts.push(`<span>4s: <strong>${p.fours}</strong> × ${wts.four} = <b>${p.fourPts}</b></span>`);
             if (p.sixPts > 0) parts.push(`<span>6s: <strong>${p.sixes}</strong> × ${wts.six} = <b>${p.sixPts}</b></span>`);
             if (p.wicketPts > 0) parts.push(`<span>Wickets: <strong>${p.wickets}</strong> × ${wts.wicket} = <b>${p.wicketPts}</b></span>`);
-            if (p.catchPts > 0) parts.push(`<span>Cat/RO: <strong>${p.catches}</strong> × ${wts.catchOrRO} = <b>${p.catchPts}</b></span>`);
             if (p.motmPts > 0) parts.push(`<span>MOTM: <strong>${p.motm}</strong> × ${wts.motmBonus} = <b>${p.motmPts}</b></span>`);
             const breakdownHtml = parts.length
               ? parts.join(' + ')
@@ -428,12 +427,11 @@
             <td class="left-align hide-mobile">${p.teamName}</td>
             <td>${p.runs}</td>
             <td>${p.wickets}</td>
-            <td class="hide-mobile">${p.catches}</td>
             <td class="hide-mobile">${p.motm}</td>
             <td class="pts-cell">${p.mvp}</td>
           </tr>
           <tr class="mvp-detail-row" id="mvp-detail-${idx}">
-            <td colspan="8">
+            <td colspan="7">
               <div class="mvp-breakdown">
                 ${breakdownHtml}
                 <span class="mvp-eq">= <strong>${p.mvp} PTS</strong></span>
@@ -442,7 +440,7 @@
           </tr>`;
           })
           .join('')
-      : `<tr><td colspan="8" class="empty-state">No player stats entered yet.</td></tr>`;
+      : `<tr><td colspan="7" class="empty-state">No player stats entered yet.</td></tr>`;
 
     document.getElementById('battingTableBody').innerHTML = leaderboards.batting.length
       ? leaderboards.batting
