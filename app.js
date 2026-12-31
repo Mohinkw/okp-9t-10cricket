@@ -323,7 +323,6 @@
               <img src="${r.team.logo}" alt="${r.team.name}" />
               <div class="team-meta">
                 <div class="team-name-line">${r.team.name}${isQual ? '<span class="qual-badge">Q</span>' : ''} <span class="mvp-toggle-ico">▸</span></div>
-                <div class="team-sub-line">${r.team.group} • ${r.team.captain}</div>
               </div>
             </td>
             <td>${r.played}</td>
