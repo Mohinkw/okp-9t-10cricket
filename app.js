@@ -342,20 +342,19 @@
             <td><strong>${i + 1}</strong></td>
             <td class="team-cell">
               <img src="${r.team.logo}" alt="${r.team.name}" />
-              <div>
-                ${r.team.name}
-                ${isQual ? '<span class="qual-badge">FINALIST</span>' : ''}
-                <div style="font-size:11px; color:var(--muted); font-weight:500;">${r.team.group} • ${r.team.captain}</div>
+              <div class="team-meta">
+                <div class="team-name-line">${r.team.name}${isQual ? '<span class="qual-badge">Q</span>' : ''}</div>
+                <div class="team-sub-line">${r.team.group} • ${r.team.captain}</div>
               </div>
             </td>
             <td>${r.played}</td>
             <td>${r.won}</td>
             <td>${r.lost}</td>
-            <td>${r.tiedOrNR}</td>
-            <td>${r.runsFor}</td>
-            <td>${decimalToOvers(r.oversFacedDec)}</td>
-            <td>${r.runsAgainst}</td>
-            <td>${decimalToOvers(r.oversBowledDec)}</td>
+            <td class="hide-mobile">${r.tiedOrNR}</td>
+            <td class="hide-mobile">${r.runsFor}</td>
+            <td class="hide-mobile">${decimalToOvers(r.oversFacedDec)}</td>
+            <td class="hide-mobile">${r.runsAgainst}</td>
+            <td class="hide-mobile">${decimalToOvers(r.oversBowledDec)}</td>
             <td class="${nrrCls}">${nrrStr}</td>
             <td class="pts-cell">${r.pts}</td>
           </tr>
@@ -430,12 +429,12 @@
             (p, idx) => `
           <tr>
             <td><strong>${idx + 1}</strong></td>
-            <td class="left-align"><strong>${p.name}</strong></td>
-            <td class="left-align">${p.teamName}</td>
+            <td class="left-align"><strong>${p.name}</strong><div class="mobile-only-sub">${p.teamName}</div></td>
+            <td class="left-align hide-mobile">${p.teamName}</td>
             <td>${p.runs}</td>
             <td>${p.wickets}</td>
-            <td>${p.catches}</td>
-            <td>${p.motm}</td>
+            <td class="hide-mobile">${p.catches}</td>
+            <td class="hide-mobile">${p.motm}</td>
             <td class="pts-cell">${p.mvp}</td>
           </tr>`
           )
@@ -445,18 +444,18 @@
     document.getElementById('battingTableBody').innerHTML = leaderboards.batting.length
       ? leaderboards.batting
           .map((p, idx) => {
-            const sr = p.balls > 0 ? ((p.runs / p.balls) * 100).toFixed(1) : '0.0';
+            const sr = p.balls > 0 ? ((p.runs / p.balls) * 100).toFixed(0) : '0';
             return `
           <tr>
             <td><strong>${idx + 1}</strong></td>
-            <td class="left-align"><strong>${p.name}</strong></td>
-            <td class="left-align">${p.teamName}</td>
+            <td class="left-align"><strong>${p.name}</strong><div class="mobile-only-sub">${p.teamName}</div></td>
+            <td class="left-align hide-mobile">${p.teamName}</td>
             <td class="pts-cell">${p.runs}</td>
             <td>${p.balls}</td>
-            <td>${p.fours}</td>
-            <td>${p.sixes}</td>
+            <td class="hide-mobile">${p.fours}</td>
+            <td class="hide-mobile">${p.sixes}</td>
             <td>${sr}</td>
-            <td>${p.hs}</td>
+            <td class="hide-mobile">${p.hs}</td>
           </tr>`;
           })
           .join('')
@@ -465,18 +464,18 @@
     document.getElementById('bowlingTableBody').innerHTML = leaderboards.bowling.length
       ? leaderboards.bowling
           .map((p, idx) => {
-            const econ = p.oversDec > 0 ? (p.runsConceded / p.oversDec).toFixed(2) : '0.00';
+            const econ = p.oversDec > 0 ? (p.runsConceded / p.oversDec).toFixed(1) : '0.0';
             const best = p.bestW > 0 ? `${p.bestW}/${p.bestR}` : '—';
             return `
           <tr>
             <td><strong>${idx + 1}</strong></td>
-            <td class="left-align"><strong>${p.name}</strong></td>
-            <td class="left-align">${p.teamName}</td>
+            <td class="left-align"><strong>${p.name}</strong><div class="mobile-only-sub">${p.teamName}</div></td>
+            <td class="left-align hide-mobile">${p.teamName}</td>
             <td class="pts-cell">${p.wickets}</td>
             <td>${decimalToOvers(p.oversDec)}</td>
             <td>${p.runsConceded}</td>
             <td>${econ}</td>
-            <td>${best}</td>
+            <td class="hide-mobile">${best}</td>
           </tr>`;
           })
           .join('')

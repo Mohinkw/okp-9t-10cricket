@@ -2,8 +2,10 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>OKP-9 11th Raising Day T10 Cricket Tournament — Live Scoreboard</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#050a18" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>OKP-9 T10 Cricket — Live Scoreboard</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Oswald:wght@600;700&display=swap" rel="stylesheet" />
@@ -25,10 +27,10 @@
   <main class="container">
     <div class="topbar">
       <nav class="tabs" role="tablist">
-        <button class="tab-btn active" data-tab="standings">Standings &amp; Awards</button>
-        <button class="tab-btn" data-tab="matches">Matches &amp; Fixtures</button>
-        <button class="tab-btn" data-tab="stats">Leaderboards</button>
-        <button class="tab-btn" data-tab="squads">Squads &amp; Officials</button>
+        <button class="tab-btn active" data-tab="standings"><span class="tab-ico">🏆</span><span class="tab-lbl">Table</span></button>
+        <button class="tab-btn" data-tab="matches"><span class="tab-ico">🏏</span><span class="tab-lbl">Matches</span></button>
+        <button class="tab-btn" data-tab="stats"><span class="tab-ico">⭐</span><span class="tab-lbl">Leaders</span></button>
+        <button class="tab-btn" data-tab="squads"><span class="tab-ico">👥</span><span class="tab-lbl">Squads</span></button>
       </nav>
       <div class="actions">
         <button class="btn" id="toggleScorerBtn">🔒 Scorer Mode</button>
@@ -48,16 +50,16 @@
         <table>
           <thead>
             <tr>
-              <th>Pos</th>
+              <th>#</th>
               <th class="left-align">Team</th>
               <th>M</th>
               <th>W</th>
               <th>L</th>
-              <th>T/NR</th>
-              <th>Runs For</th>
-              <th>Overs Faced</th>
-              <th>Runs Against</th>
-              <th>Overs Bowled</th>
+              <th class="hide-mobile">T/NR</th>
+              <th class="hide-mobile">Runs For</th>
+              <th class="hide-mobile">Overs Faced</th>
+              <th class="hide-mobile">Runs Against</th>
+              <th class="hide-mobile">Overs Bowled</th>
               <th>NRR</th>
               <th>PTS</th>
             </tr>
@@ -86,14 +88,14 @@
         <table>
           <thead>
             <tr>
-              <th>Rank</th>
+              <th>#</th>
               <th class="left-align">Player</th>
-              <th class="left-align">Team</th>
-              <th>Runs</th>
-              <th>Wkts</th>
-              <th>Cat/RO</th>
-              <th>MOTM</th>
-              <th>MVP PTS</th>
+              <th class="left-align hide-mobile">Team</th>
+              <th>R</th>
+              <th>W</th>
+              <th class="hide-mobile">Cat/RO</th>
+              <th class="hide-mobile">MOTM</th>
+              <th>PTS</th>
             </tr>
           </thead>
           <tbody id="mvpTableBody"></tbody>
@@ -105,15 +107,15 @@
         <table>
           <thead>
             <tr>
-              <th>Rank</th>
+              <th>#</th>
               <th class="left-align">Player</th>
-              <th class="left-align">Team</th>
-              <th>Runs</th>
-              <th>Balls</th>
-              <th>4s</th>
-              <th>6s</th>
+              <th class="left-align hide-mobile">Team</th>
+              <th>R</th>
+              <th>B</th>
+              <th class="hide-mobile">4s</th>
+              <th class="hide-mobile">6s</th>
               <th>SR</th>
-              <th>HS</th>
+              <th class="hide-mobile">HS</th>
             </tr>
           </thead>
           <tbody id="battingTableBody"></tbody>
@@ -125,14 +127,14 @@
         <table>
           <thead>
             <tr>
-              <th>Rank</th>
+              <th>#</th>
               <th class="left-align">Player</th>
-              <th class="left-align">Team</th>
-              <th>Wkts</th>
-              <th>Overs</th>
-              <th>Runs</th>
+              <th class="left-align hide-mobile">Team</th>
+              <th>W</th>
+              <th>Ov</th>
+              <th>R</th>
               <th>Econ</th>
-              <th>Best</th>
+              <th class="hide-mobile">Best</th>
             </tr>
           </thead>
           <tbody id="bowlingTableBody"></tbody>

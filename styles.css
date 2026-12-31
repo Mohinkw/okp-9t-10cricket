@@ -725,22 +725,217 @@ footer {
   border-top: 1px solid var(--border-subtle);
 }
 
+.tab-ico {
+  margin-right: 6px;
+}
+
+.mobile-only-sub {
+  display: none;
+  font-size: 10px;
+  color: var(--muted);
+  font-weight: 500;
+  margin-top: 2px;
+}
+
+.team-name-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.team-sub-line {
+  font-size: 11px;
+  color: var(--muted);
+  font-weight: 500;
+}
+
 @media (max-width: 720px) {
+  body {
+    padding-bottom: 76px; /* space for fixed bottom nav */
+  }
+  .container {
+    padding: 0 12px 24px;
+  }
+  .hero {
+    padding: 14px 0 12px;
+    margin-bottom: 14px;
+  }
   .hero-inner {
-    grid-template-columns: 56px 1fr 56px;
-    gap: 10px;
+    grid-template-columns: 46px 1fr 46px;
+    gap: 8px;
+    padding: 0 12px;
   }
   .hero-logo {
-    width: 52px;
-    height: 52px;
+    width: 44px;
+    height: 44px;
+  }
+  .hero-badge {
+    font-size: 9px;
+    letter-spacing: 1.2px;
+    padding: 3px 8px;
+    margin-bottom: 5px;
+  }
+  .hero h1 {
+    font-size: 21px;
+    letter-spacing: 0.8px;
+  }
+  .hero-sub {
+    font-size: 10px;
+    line-height: 1.3;
+    margin-top: 4px;
+  }
+
+  /* Fixed bottom tab bar on mobile */
+  .topbar {
+    margin-bottom: 14px;
+    justify-content: flex-end;
+  }
+  .tabs {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 900;
+    border-radius: 0;
+    border: none;
+    border-top: 1px solid var(--border);
+    background: rgba(5, 10, 24, 0.96);
+    backdrop-filter: blur(12px);
+    padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+  }
+  .tab-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding: 8px 4px;
+    font-size: 11px;
+    border-radius: 10px;
+  }
+  .tab-ico {
+    margin-right: 0;
+    font-size: 17px;
+    line-height: 1;
+  }
+  .actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .btn {
+    font-size: 11px;
+    padding: 7px 10px;
+  }
+
+  /* Compact 2x2 award grid on phone */
+  .awards-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .award-card {
+    padding: 12px;
+    gap: 8px;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .award-logo {
+    width: 34px;
+    height: 34px;
+  }
+  .award-icon {
+    font-size: 24px;
+  }
+  .award-label {
+    font-size: 9px;
+    letter-spacing: 0.9px;
+  }
+  .award-value {
+    font-size: 14px;
+    line-height: 1.2;
+  }
+  .award-sub {
+    font-size: 10px;
+  }
+
+  .section-title {
+    font-size: 17px;
+    margin-bottom: 10px;
+  }
+
+  /* Zero horizontal scroll tables on mobile */
+  .hide-mobile {
+    display: none !important;
+  }
+  .mobile-only-sub {
+    display: block;
+  }
+  table {
+    min-width: 0;
+    width: 100%;
+  }
+  th, td {
+    padding: 10px 6px;
+    font-size: 12px;
+  }
+  th {
+    font-size: 10px;
+    letter-spacing: 0.4px;
+  }
+  td.team-cell {
+    gap: 8px;
+    font-size: 12px;
+  }
+  td.team-cell img {
+    width: 28px;
+    height: 28px;
+  }
+  .team-sub-line {
+    font-size: 9.5px;
+  }
+  .qual-badge {
+    margin-left: 0;
+    font-size: 9px;
+    padding: 1px 5px;
+  }
+  .pts-cell {
+    font-size: 14px;
+  }
+
+  /* Matches & Modals */
+  .matches-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .match-card {
+    padding: 12px 14px;
+  }
+  .match-head {
+    font-size: 9.5px;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .match-team-info {
+    font-size: 13px;
+  }
+  .match-team-info img {
+    width: 32px;
+    height: 32px;
+  }
+  .match-score {
+    font-size: 17px;
   }
   .form-grid {
     grid-template-columns: 1fr;
   }
-  .matches-grid {
-    grid-template-columns: 1fr;
-  }
   .stats-editor-row {
     grid-template-columns: 1fr 1fr 1fr 1fr;
+  }
+  .modal {
+    padding: 16px;
   }
 }
