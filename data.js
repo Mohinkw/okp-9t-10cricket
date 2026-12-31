@@ -12,12 +12,12 @@ window.TOURNAMENT_CONFIG = {
     loss: 0,
   },
   mvpWeights: {
-    run: 1,
+    run: 2,
     four: 0.5,
     six: 1,
-    wicket: 20,
+    wicket: 10,
     catchOrRO: 10,
-    motmBonus: 15,
+    motmBonus: 10,
   },
   teams: [
     {

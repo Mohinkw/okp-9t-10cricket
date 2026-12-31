@@ -1,5 +1,6 @@
 (function () {
   const CFG = window.TOURNAMENT_CONFIG;
+  const wts = CFG.mvpWeights;
   const TEAM_BY_ID = Object.fromEntries(CFG.teams.map((t) => [t.id, t]));
 
   let state = {
@@ -107,7 +108,18 @@
         b.runsAgainst += rA;
         b.oversBowledDec += ovADec;
 
-        if (m.status === 'tie' || rA === rB) {
+        if (m.status === 'super_over' && m.superOverWinner) {
+          // Super Over counts for match points (W/L) only; main innings already added to NRR
+          if (m.superOverWinner === f.teamA) {
+            a.won += 1;
+            a.pts += CFG.points.win;
+            b.lost += 1;
+          } else {
+            b.won += 1;
+            b.pts += CFG.points.win;
+            a.lost += 1;
+          }
+        } else if (m.status === 'tie' || rA === rB) {
           a.tiedOrNR += 1;
           b.tiedOrNR += 1;
           a.pts += CFG.points.tie;
@@ -203,7 +215,6 @@
       });
     });
 
-    const wts = CFG.mvpWeights;
     const all = Object.values(map);
     all.forEach((p) => {
       p.runPts = p.runs * wts.run;
@@ -394,12 +405,12 @@
       ? leaderboards.mvp
           .map((p, idx) => {
             const parts = [];
-            if (p.runPts > 0) parts.push(`<span>Runs: <strong>${p.runs}</strong> × 1 = <b>${p.runPts}</b></span>`);
-            if (p.fourPts > 0) parts.push(`<span>4s: <strong>${p.fours}</strong> × 0.5 = <b>${p.fourPts}</b></span>`);
-            if (p.sixPts > 0) parts.push(`<span>6s: <strong>${p.sixes}</strong> × 1 = <b>${p.sixPts}</b></span>`);
-            if (p.wicketPts > 0) parts.push(`<span>Wickets: <strong>${p.wickets}</strong> × 20 = <b>${p.wicketPts}</b></span>`);
-            if (p.catchPts > 0) parts.push(`<span>Cat/RO: <strong>${p.catches}</strong> × 10 = <b>${p.catchPts}</b></span>`);
-            if (p.motmPts > 0) parts.push(`<span>MOTM: <strong>${p.motm}</strong> × 15 = <b>${p.motmPts}</b></span>`);
+            if (p.runPts > 0) parts.push(`<span>Runs: <strong>${p.runs}</strong> × ${wts.run} = <b>${p.runPts}</b></span>`);
+            if (p.fourPts > 0) parts.push(`<span>4s: <strong>${p.fours}</strong> × ${wts.four} = <b>${p.fourPts}</b></span>`);
+            if (p.sixPts > 0) parts.push(`<span>6s: <strong>${p.sixes}</strong> × ${wts.six} = <b>${p.sixPts}</b></span>`);
+            if (p.wicketPts > 0) parts.push(`<span>Wickets: <strong>${p.wickets}</strong> × ${wts.wicket} = <b>${p.wicketPts}</b></span>`);
+            if (p.catchPts > 0) parts.push(`<span>Cat/RO: <strong>${p.catches}</strong> × ${wts.catchOrRO} = <b>${p.catchPts}</b></span>`);
+            if (p.motmPts > 0) parts.push(`<span>MOTM: <strong>${p.motm}</strong> × ${wts.motmBonus} = <b>${p.motmPts}</b></span>`);
             const breakdownHtml = parts.length
               ? parts.join(' + ')
               : '<span>No scoring events yet</span>';
