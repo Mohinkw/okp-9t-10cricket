@@ -119,8 +119,8 @@ window.TOURNAMENT_CONFIG = {
   fixtures: [
     { id: 1, stage: 'Group Stage', day: 'Wednesday', date: '30 Dec 2026', time: '1930 – 2030 HRS', teamA: 'admin', teamB: 'civil' },
     { id: 2, stage: 'Group Stage', day: 'Wednesday', date: '30 Dec 2026', time: '2030 – 2130 HRS', teamA: 'mechanical', teamB: 'electric' },
-    { id: 3, stage: 'Group Stage', day: 'Thursday', date: '31 Dec 2026', time: '1930 – 2030 HRS', teamA: 'admin', teamB: 'mechanical' },
-    { id: 4, stage: 'Group Stage', day: 'Thursday', date: '31 Dec 2026', time: '2030 – 2130 HRS', teamA: 'civil', teamB: 'electric' },
+    { id: 3, stage: 'Group Stage', day: 'Thursday', date: '31 Dec 2026', time: '1430 – 1530 HRS', teamA: 'admin', teamB: 'mechanical' },
+    { id: 4, stage: 'Group Stage', day: 'Thursday', date: '31 Dec 2026', time: '1530 – 1630 HRS', teamA: 'civil', teamB: 'electric' },
     { id: 5, stage: 'Group Stage', day: 'Friday', date: '01 Jan 2027', time: '1430 – 1530 HRS', teamA: 'admin', teamB: 'electric' },
     { id: 6, stage: 'Group Stage', day: 'Friday', date: '01 Jan 2027', time: '1530 – 1630 HRS', teamA: 'civil', teamB: 'mechanical' },
     { id: 7, stage: 'Grand Final', day: 'Saturday', date: '02 Jan 2027', time: '2000 – 2100 HRS', teamA: null, teamB: null, isFinal: true },
