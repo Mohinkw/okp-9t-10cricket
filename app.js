@@ -247,15 +247,6 @@
     const finalMatch = state.matches[7];
     const { teamAId: fAId, teamBId: fBId } = resolveFinalTeams(standings);
 
-    const badge = document.getElementById('tournamentStatus');
-    if (finalMatch && finalMatch.status === 'completed') {
-      badge.textContent = '11TH RAISING DAY • TOURNAMENT COMPLETE';
-    } else if (groupDoneCount >= 6) {
-      badge.textContent = '11TH RAISING DAY • GRAND FINAL READY';
-    } else {
-      badge.textContent = `11TH RAISING DAY • GROUP STAGE (${groupDoneCount}/6 PLAYED)`;
-    }
-
     let winnerTeam = null;
     let runnerUpTeam = null;
     if (finalMatch && finalMatch.status === 'completed' && fAId && fBId) {
