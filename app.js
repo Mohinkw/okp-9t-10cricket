@@ -348,8 +348,9 @@
         const resText = getMatchResultText(m, nameA, nameB);
         const motmName = m?.motm ? m.motm.split('::').slice(1).join('::') : '';
 
+        const isCompleted = status !== 'upcoming';
         return `
-          <div class="match-card ${f.isFinal ? 'final-card' : ''}">
+          <div class="match-card ${f.isFinal ? 'final-card' : ''} ${isCompleted ? 'clickable-card' : ''}" ${isCompleted ? `data-match-id="${f.id}"` : ''}>
             <div class="match-head">
               <span>${f.isFinal ? '🏆 GRAND FINAL' : `MATCH ${f.id}`} • ${f.day}, ${f.date} • ${f.time}</span>
               <span class="status-pill ${status === 'upcoming' ? 'status-upcoming' : 'status-completed'}">
@@ -382,6 +383,7 @@
                 <div class="match-result">${resText || (f.isFinal ? 'Top 2 Teams of Group Stage' : 'Match yet to be played')}</div>
                 ${motmName ? `<div class="match-motm">⭐ MOTM: ${motmName}</div>` : ''}
               </div>
+              ${isCompleted ? `<span class="view-sc-btn">Scorecard →</span>` : ''}
             </div>
           </div>
         `;
@@ -482,7 +484,124 @@
       </div>`
       )
       .join('');
+
+    // Bind completed match cards to open scorecard modal
+    document.querySelectorAll('.clickable-card[data-match-id]').forEach((card) => {
+      card.addEventListener('click', () => openScorecardModal(Number(card.dataset.matchId)));
+    });
   }
+
+  // --- Match Scorecard Modal ---
+  function renderTeamScorecard(teamId, bowlingTeamId, runs, wkts, overs, allOut, playerStats) {
+    const team = TEAM_BY_ID[teamId];
+    const bowlTeam = TEAM_BY_ID[bowlingTeamId];
+    if (!team) return '';
+
+    const batters = (playerStats || []).filter((ps) => ps.player.startsWith(`${teamId}::`));
+    const bowlers = (playerStats || []).filter((ps) => ps.player.startsWith(`${bowlingTeamId}::`) && oversToDecimal(ps.overs) > 0);
+
+    const batRows = batters.length
+      ? batters
+          .map((ps) => {
+            const pName = ps.player.split('::').slice(1).join('::');
+            const sr = ps.balls > 0 ? ((ps.runs / ps.balls) * 100).toFixed(0) : '0';
+            return `
+              <tr>
+                <td class="left-align"><strong>${pName}</strong></td>
+                <td class="pts-cell" style="font-size:13px;">${ps.runs}</td>
+                <td>${ps.balls}</td>
+                <td>${ps.fours}</td>
+                <td>${ps.sixes}</td>
+                <td>${sr}</td>
+              </tr>`;
+          })
+          .join('')
+      : `<tr><td colspan="6" class="empty-state" style="padding:12px;">No individual batting stats recorded.</td></tr>`;
+
+    const bowlRows = bowlers.length
+      ? bowlers
+          .map((ps) => {
+            const pName = ps.player.split('::').slice(1).join('::');
+            const ovDec = oversToDecimal(ps.overs);
+            const econ = ovDec > 0 ? (ps.runsConceded / ovDec).toFixed(1) : '0.0';
+            return `
+              <tr>
+                <td class="left-align"><strong>${pName}</strong></td>
+                <td>${formatOversStr(ps.overs)}</td>
+                <td>${ps.runsConceded}</td>
+                <td class="pts-cell" style="font-size:13px;">${ps.wickets}</td>
+                <td>${econ}</td>
+              </tr>`;
+          })
+          .join('')
+      : `<tr><td colspan="5" class="empty-state" style="padding:12px;">No individual bowling stats recorded.</td></tr>`;
+
+    return `
+      <div class="sc-innings">
+        <div class="sc-innings-head">
+          <div style="display:flex; align-items:center; gap:8px;">
+            <img src="${team.logo}" alt="${team.name}" class="sc-team-logo" />
+            <span>${team.name} Batting</span>
+          </div>
+          <span class="sc-total">${runs}/${wkts} <small>(${formatOversStr(overs)} ov${allOut ? ', All Out' : ''})</small></span>
+        </div>
+        <div class="sc-table-wrap">
+          <table class="sc-table">
+            <thead>
+              <tr><th class="left-align">Batter</th><th>R</th><th>B</th><th>4s</th><th>6s</th><th>SR</th></tr>
+            </thead>
+            <tbody>${batRows}</tbody>
+          </table>
+        </div>
+
+        <div class="sc-sub-head">${bowlTeam ? bowlTeam.name : 'Opponent'} Bowling</div>
+        <div class="sc-table-wrap">
+          <table class="sc-table">
+            <thead>
+              <tr><th class="left-align">Bowler</th><th>Ov</th><th>R</th><th>W</th><th>Econ</th></tr>
+            </thead>
+            <tbody>${bowlRows}</tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  }
+
+  function openScorecardModal(matchId) {
+    const f = CFG.fixtures.find((x) => x.id === matchId);
+    const m = state.matches[matchId];
+    if (!f || !m || m.status === 'upcoming') return;
+
+    const teamAId = f.isFinal ? m.teamA : f.teamA;
+    const teamBId = f.isFinal ? m.teamB : f.teamB;
+    const tA = TEAM_BY_ID[teamAId];
+    const tB = TEAM_BY_ID[teamBId];
+    const resText = getMatchResultText(m, tA?.name || 'Team A', tB?.name || 'Team B');
+    const motmName = m.motm ? m.motm.split('::').slice(1).join('::') : '';
+
+    document.getElementById('scModalTitle').textContent = `${f.isFinal ? 'Grand Final' : `Match ${f.id}`} • ${f.date}`;
+    document.getElementById('scModalBody').innerHTML = `
+      <div class="sc-summary-box">
+        <div class="sc-result-line">${resText}</div>
+        ${motmName ? `<div class="sc-motm-line">⭐ Man of the Match: <strong>${motmName}</strong></div>` : ''}
+      </div>
+      ${renderTeamScorecard(teamAId, teamBId, m.runsA, m.wktsA, m.oversA, m.allOutA, m.playerStats)}
+      ${renderTeamScorecard(teamBId, teamAId, m.runsB, m.wktsB, m.oversB, m.allOutB, m.playerStats)}
+    `;
+    document.getElementById('scorecardModal').classList.add('open');
+  }
+
+  function closeScorecardModal() {
+    document.getElementById('scorecardModal').classList.remove('open');
+  }
+
+  document.getElementById('closeScModalBtn').addEventListener('click', closeScorecardModal);
+  document.getElementById('scorecardModal').addEventListener('click', (e) => {
+    if (e.target.id === 'scorecardModal') closeScorecardModal();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeScorecardModal();
+  });
 
   // --- Tabs ---
   document.querySelectorAll('.tab-btn').forEach((btn) => {
