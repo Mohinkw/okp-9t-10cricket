@@ -36,7 +36,7 @@ window.TOURNAMENT_CONFIG = {
         { name: 'Sgt Md. Saiful Islam', role: 'Playing' },
         { name: 'Cpl Md. Naim', role: 'Playing' },
         { name: 'Lcpl Md. Shariful Islam', role: 'Playing' },
-        { name: 'Lcpl Mahmudul Hasan', role: 'Playing' },
+        { name: 'Lcpl Sayed Mahamudul Kabir', role: 'Playing' },
         { name: 'Pvt Md. Sohel Rana', role: 'Playing' },
         { name: 'Jundi Meheni Md. Abdullah', role: 'Extra' },
         { name: 'Lcpl Siraj Chakladar', role: 'Extra' },
@@ -295,7 +295,7 @@ window.DEFAULT_TOURNAMENT_STATE = {
           "catches": 0
         },
         {
-          "player": "admin::Lcpl Mahmudul Hasan",
+          "player": "admin::Lcpl Sayed Mahamudul Kabir",
           "runs": 1,
           "balls": 1,
           "fours": 0,
@@ -480,7 +480,7 @@ window.DEFAULT_TOURNAMENT_STATE = {
       "wktsB": 6,
       "oversB": "10.0",
       "allOutB": false,
-      "motm": "admin::Lcpl Mahmudul Hasan",
+      "motm": "admin::Lcpl Sayed Mahamudul Kabir",
       "note": "Match Tied \u2014 Admin Strikers won Super Over (6/1 vs 3/2)",
       "playerStats": [
         {
@@ -517,7 +517,7 @@ window.DEFAULT_TOURNAMENT_STATE = {
           "catches": 0
         },
         {
-          "player": "admin::Lcpl Mahmudul Hasan",
+          "player": "admin::Lcpl Sayed Mahamudul Kabir",
           "runs": 26,
           "balls": 18,
           "fours": 1,
@@ -811,7 +811,7 @@ window.DEFAULT_TOURNAMENT_STATE = {
       "wktsB": 7,
       "oversB": "9.3",
       "allOutB": true,
-      "motm": "admin::Lcpl Mahmudul Hasan",
+      "motm": "admin::Lcpl Sayed Mahamudul Kabir",
       "note": "Admin Strikers won by 16 runs",
       "playerStats": [
         {
@@ -848,7 +848,7 @@ window.DEFAULT_TOURNAMENT_STATE = {
           "catches": 0
         },
         {
-          "player": "admin::Lcpl Mahmudul Hasan",
+          "player": "admin::Lcpl Sayed Mahamudul Kabir",
           "runs": 23,
           "balls": 15,
           "fours": 1,
