@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-31T17:02:00+03:00",
+  "updatedAt": "2027-01-01T20:16:00+03:00",
   "manualAwards": {
     "manOfTheSeries": "",
     "bestBatsman": "",
@@ -127,6 +127,67 @@
         { "player": "electric::Pvt Md. Tarikul", "runs": 5, "balls": 2, "fours": 1, "sixes": 0, "wickets": 0, "overs": "2.0", "runsConceded": 10, "catches": 0 },
         { "player": "electric::Pvt Md. Didar", "runs": 0, "balls": 0, "fours": 0, "sixes": 0, "wickets": 0, "overs": "0", "runsConceded": 0, "catches": 0 },
         { "player": "electric::Pvt Md. Kazim", "runs": 0, "balls": 0, "fours": 0, "sixes": 0, "wickets": 2, "overs": "3.0", "runsConceded": 7, "catches": 0 }
+      ]
+    },
+    "5": {
+      "status": "completed",
+      "teamA": "admin",
+      "teamB": "electric",
+      "runsA": 50,
+      "wktsA": 5,
+      "oversA": "10.0",
+      "allOutA": false,
+      "runsB": 34,
+      "wktsB": 7,
+      "oversB": "9.3",
+      "allOutB": true,
+      "motm": "admin::Lcpl Mahmudul Hasan",
+      "note": "Admin Strikers won by 16 runs",
+      "playerStats": [
+        { "player": "admin::Sgt Md. Naoshad Hossain", "runs": 8, "balls": 8, "fours": 0, "sixes": 0, "wickets": 0, "overs": "0", "runsConceded": 0, "catches": 0 },
+        { "player": "admin::Cpl Md. Naim", "runs": 1, "balls": 1, "fours": 0, "sixes": 0, "wickets": 1, "overs": "3.0", "runsConceded": 15, "catches": 0 },
+        { "player": "admin::Lcpl Md. Shariful Islam", "runs": 13, "balls": 3, "fours": 0, "sixes": 2, "wickets": 0, "overs": "0", "runsConceded": 0, "catches": 0 },
+        { "player": "admin::Lcpl Mahmudul Hasan", "runs": 23, "balls": 15, "fours": 1, "sixes": 1, "wickets": 2, "overs": "2.3", "runsConceded": 3, "catches": 0 },
+        { "player": "admin::Sgt Md. Saiful Islam", "runs": 1, "balls": 1, "fours": 0, "sixes": 0, "wickets": 0, "overs": "2.0", "runsConceded": 11, "catches": 0 },
+        { "player": "admin::Pvt Md. Sohel Rana", "runs": 0, "balls": 0, "fours": 0, "sixes": 0, "wickets": 0, "overs": "0", "runsConceded": 0, "catches": 0 },
+        { "player": "admin::Major Tanvir Rahman", "runs": 0, "balls": 0, "fours": 0, "sixes": 0, "wickets": 0, "overs": "2.0", "runsConceded": 5, "catches": 0 },
+        { "player": "electric::Major Arman", "runs": 5, "balls": 5, "fours": 0, "sixes": 0, "wickets": 3, "overs": "2.0", "runsConceded": 3, "catches": 0 },
+        { "player": "electric::1st WO Md. Abu Taher Khalifa", "runs": 2, "balls": 2, "fours": 0, "sixes": 0, "wickets": 0, "overs": "0", "runsConceded": 0, "catches": 0 },
+        { "player": "electric::Cpl Md. Rayhan Ali", "runs": 0, "balls": 0, "fours": 0, "sixes": 0, "wickets": 0, "overs": "0", "runsConceded": 0, "catches": 0 },
+        { "player": "electric::Pvt Md. Jahangir Hossain", "runs": 16, "balls": 13, "fours": 1, "sixes": 0, "wickets": 2, "overs": "3.0", "runsConceded": 12, "catches": 0 },
+        { "player": "electric::Pvt Md. Tarikul", "runs": 1, "balls": 1, "fours": 0, "sixes": 0, "wickets": 0, "overs": "3.0", "runsConceded": 21, "catches": 0 },
+        { "player": "electric::Pvt Md. Didar", "runs": 1, "balls": 1, "fours": 0, "sixes": 0, "wickets": 0, "overs": "0", "runsConceded": 0, "catches": 0 },
+        { "player": "electric::Pvt Md. Kazim", "runs": 2, "balls": 2, "fours": 0, "sixes": 0, "wickets": 0, "overs": "2.0", "runsConceded": 14, "catches": 0 },
+        { "player": "electric::Sgt Humen Rajib", "runs": 2, "balls": 2, "fours": 0, "sixes": 0, "wickets": 0, "overs": "0", "runsConceded": 0, "catches": 0 }
+      ]
+    },
+    "6": {
+      "status": "completed",
+      "teamA": "civil",
+      "teamB": "mechanical",
+      "runsA": 14,
+      "wktsA": 2,
+      "oversA": "2.4",
+      "allOutA": false,
+      "runsB": 13,
+      "wktsB": 7,
+      "oversB": "7.3",
+      "allOutB": true,
+      "motm": "civil::Pvt Md. Mehedi",
+      "note": "Civil Challengers won by 5 wickets",
+      "playerStats": [
+        { "player": "civil::1st WO Muhammad Musaddiq Billah", "runs": 1, "balls": 1, "fours": 0, "sixes": 0, "wickets": 0, "overs": "0", "runsConceded": 0, "catches": 0 },
+        { "player": "civil::Cpl Md. Jewel", "runs": 0, "balls": 0, "fours": 0, "sixes": 0, "wickets": 1, "overs": "3.0", "runsConceded": 2, "catches": 0 },
+        { "player": "civil::Pvt Md. Mehedi", "runs": 8, "balls": 3, "fours": 0, "sixes": 1, "wickets": 2, "overs": "2.0", "runsConceded": 2, "catches": 0 },
+        { "player": "civil::Pvt Md. Rakib", "runs": 1, "balls": 1, "fours": 0, "sixes": 0, "wickets": 0, "overs": "0", "runsConceded": 0, "catches": 0 },
+        { "player": "civil::Pvt Md. Jahangir", "runs": 0, "balls": 0, "fours": 0, "sixes": 0, "wickets": 0, "overs": "2.0", "runsConceded": 9, "catches": 0 },
+        { "player": "civil::Pvt Md. Abul Khayer", "runs": 0, "balls": 0, "fours": 0, "sixes": 0, "wickets": 1, "overs": "0.3", "runsConceded": 0, "catches": 0 },
+        { "player": "mechanical::Major Jobaid", "runs": 0, "balls": 0, "fours": 0, "sixes": 0, "wickets": 0, "overs": "1.4", "runsConceded": 12, "catches": 0 },
+        { "player": "mechanical::WO Md. Moniruzzaman", "runs": 1, "balls": 1, "fours": 0, "sixes": 0, "wickets": 0, "overs": "0", "runsConceded": 0, "catches": 0 },
+        { "player": "mechanical::Lcpl Md. Khaled", "runs": 0, "balls": 0, "fours": 0, "sixes": 0, "wickets": 0, "overs": "0", "runsConceded": 0, "catches": 0 },
+        { "player": "mechanical::Lcpl Md. Aziz", "runs": 0, "balls": 0, "fours": 0, "sixes": 0, "wickets": 0, "overs": "0", "runsConceded": 0, "catches": 0 },
+        { "player": "mechanical::Pvt Md. Jahir", "runs": 1, "balls": 1, "fours": 0, "sixes": 0, "wickets": 0, "overs": "0", "runsConceded": 0, "catches": 0 },
+        { "player": "mechanical::Pvt Md. Kawsar", "runs": 0, "balls": 0, "fours": 0, "sixes": 0, "wickets": 1, "overs": "1.0", "runsConceded": 2, "catches": 0 }
       ]
     }
   }
