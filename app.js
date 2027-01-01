@@ -301,14 +301,6 @@
           <div class="award-sub">${topMvp ? `${topMvp.teamName} • ${topMvp.mvp} pts` : 'Pending stats'}</div>
         </div>
       </div>
-      <div class="award-card">
-        <div class="award-icon">🏏</div>
-        <div>
-          <div class="award-label">Best Bat / Bowl</div>
-          <div class="award-value" style="font-size:13px;">${topBat ? `${topBat.name} (${topBat.runs}r)` : 'Runs: TBD'}</div>
-          <div class="award-sub">${topBowl ? `🎯 ${topBowl.name} (${topBowl.wickets}w)` : 'Wickets: TBD'}</div>
-        </div>
-      </div>
     `;
 
     document.getElementById('pointsTableBody').innerHTML = standings

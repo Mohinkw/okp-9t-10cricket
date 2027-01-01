@@ -1626,11 +1626,16 @@ footer {
     padding: 7px 10px;
   }
 
-  /* Compact 2x2 award grid on phone */
+  /* Compact awards grid on phone */
   .awards-grid {
     grid-template-columns: 1fr 1fr;
     gap: 10px;
     margin-bottom: 18px;
+  }
+  .award-card.champion {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    align-items: center;
   }
   .award-card {
     padding: 12px;
